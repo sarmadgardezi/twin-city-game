@@ -1,0 +1,44 @@
+:root { --ink: #0c1a14; --gold: #f0b90b; --cream: #fff4d8; --green: #0b6b3a; --red: #b5121b; --ui: "Avenir Next", "Segoe UI", system-ui, sans-serif; --ur: "Noto Nastaliq Urdu", "Geeza Pro", serif; }
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: var(--ink); color: #fff; font-family: var(--ui); user-select: none; -webkit-user-select: none; }
+[hidden] { display: none !important; }
+#game { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+section { position: fixed; inset: 0; z-index: 30; display: grid; place-items: center; }
+h1 { margin: 0; font-size: clamp(34px, 5vw, 68px); font-weight: 800; letter-spacing: -.02em; line-height: 1; }
+h2 { margin: 0 0 18px; font-size: 26px; font-weight: 700; }
+.urdu-title { margin: 0; font-family: var(--ur); font-size: clamp(34px, 5vw, 66px); line-height: 2.1; text-align: left; color: var(--gold); text-shadow: 0 2px 14px #0009; }
+
+#loading { z-index: 60; background: var(--ink); align-content: center; text-align: center; transition: opacity .6s; }
+#loading.done { opacity: 0; pointer-events: none; }
+.bar { width: min(380px, 70vw); height: 5px; margin: 34px auto 12px; background: #ffffff22; border-radius: 3px; overflow: hidden; }
+.bar i { display: block; height: 100%; width: 0; background: var(--gold); transition: width .2s; }
+#loading p { color: #c9d4cc; font-size: 14px; } #loading .urdu-title { text-align: center; color: var(--gold); font-size: clamp(34px, 5vw, 66px); }
+
+#menu { place-items: center start; background: linear-gradient(90deg, #07130dee 0%, #07130dbb 32%, #07130d00 62%); }
+.menu-inner { padding: 0 clamp(24px, 6vw, 96px); max-height: 100vh; overflow: auto; }
+.menu-inner h1 { text-shadow: 0 2px 18px #0008; }
+.tag { margin: 14px 0 26px; max-width: 34ch; color: var(--cream); font-size: 16px; line-height: 1.5; }
+nav { display: flex; flex-direction: column; gap: 8px; width: min(320px, 80vw); }
+button { font: 600 16px var(--ui); color: #fff; text-align: left; padding: 12px 16px; border: 0; border-radius: 6px; background: #ffffff1c; cursor: pointer; transition: background .15s; }
+button small { display: block; margin-top: 2px; font-weight: 400; font-size: 13px; opacity: .8; }
+button:hover { background: #ffffff38; } button:focus-visible, select:focus-visible, input:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+button.primary { background: var(--gold); color: #1c1500; } button.primary:hover { background: #ffcf33; }
+button.small { padding: 6px 12px; font-size: 14px; }
+#pause, #panel, #finish { background: #07130dcc; } #panel { z-index: 40; }
+.card { padding: 30px; border-radius: 10px; background: #10231af5; max-width: 92vw; max-height: 92vh; overflow: auto; } .card.wide { width: 520px; } .card p { line-height: 1.55; color: #dfe7e1; }
+.card label { display: flex; justify-content: space-between; align-items: center; gap: 20px; padding: 7px 0; font-size: 15px; } .card input[type=range] { width: 210px; accent-color: var(--gold); } input[type=checkbox] { width: 20px; height: 20px; accent-color: var(--gold); }
+select { font: 15px var(--ui); padding: 6px 10px; border-radius: 5px; border: 0; } dl { display: grid; grid-template-columns: 120px 1fr; gap: 7px 14px; margin: 0; font-size: 15px; } dt { color: var(--gold); font-weight: 700; } dd { margin: 0; } #bBack { margin-top: 22px; }
+
+#hud { position: fixed; inset: 0; z-index: 10; pointer-events: none; text-shadow: 0 1px 4px #000b, 0 0 14px #0007; }
+#where { position: absolute; top: 14px; left: 26px; display: flex; flex-direction: column; align-items: flex-start; } #locUr { font: 600 23px/2 var(--ur); color: var(--gold); } #loc { font-size: 15px; font-weight: 600; }
+#mission { position: absolute; top: 22px; left: 50%; transform: translateX(-50%); text-align: center; max-width: 46vw; } #mission p { margin: 0; font-size: 17px; font-weight: 600; } #misNav { margin-top: 6px !important; font-size: 24px !important; } #navArrow { display: inline-block; font-style: normal; color: var(--gold); margin-right: 10px; }
+#money { position: absolute; top: 22px; right: 28px; text-align: right; display: flex; flex-direction: column; } #rupees { font-size: 26px; font-variant-numeric: tabular-nums; } #pax { font-size: 14px; }
+#speedo { position: absolute; right: 30px; bottom: 24px; text-align: right; font-variant-numeric: tabular-nums; } #speed { font-size: 78px; font-weight: 800; line-height: .9; letter-spacing: -.03em; } #speedo span { font-size: 16px; margin-left: 6px; } #gear { font-style: normal; font-weight: 700; color: var(--gold); margin-left: 12px; } #dist { display: block; margin-top: 4px; font-size: 14px; }
+#map { position: absolute; left: 24px; bottom: 24px; width: 180px; height: 180px; border-radius: 50%; border: 3px solid #ffffffc0; box-shadow: 0 2px 16px #0008; }
+#toast { position: absolute; top: 24%; left: 0; right: 0; text-align: center; font-size: 30px; font-weight: 800; opacity: 0; transition: opacity .3s; } #toast.on { opacity: 1; }
+#prompt { position: absolute; left: 50%; bottom: 34%; transform: translateX(-50%); padding: 10px 18px; border-radius: 6px; background: var(--gold); color: #1c1500; font-weight: 700; text-shadow: none; }
+#flags { position: absolute; right: 30px; bottom: 150px; font-size: 13px; text-align: right; }
+#subtitle { position: fixed; z-index: 20; left: 50%; bottom: 7%; transform: translateX(-50%); width: max-content; max-width: 60vw; padding: 4px 24px 12px; border-radius: 8px; background: #000a; text-align: center; opacity: 0; transition: opacity .2s; pointer-events: none; } #subtitle.on { opacity: 1; } #subtitle b { display: block; font: 600 25px/2 var(--ur); } #subtitle span { font-size: 15px; color: var(--cream); }
+#error { position: fixed; z-index: 99; left: 16px; right: 16px; top: 16px; padding: 14px 18px; border-radius: 8px; background: var(--red); }
+@media (max-width: 800px), (max-height: 560px) { #map { width: 116px; height: 116px; left: 12px; bottom: 12px; } #speed { font-size: 50px; } #speedo { right: 14px; bottom: 14px; } #where { left: 14px; top: 4px; } #locUr { font-size: 17px; } #money { right: 14px; top: 12px; } #rupees { font-size: 19px; } #mission { top: 70px; max-width: 80vw; } #mission p { font-size: 14px; } .urdu-title { line-height: 1.7; } .menu-inner nav { gap: 5px; } .menu-inner button { padding: 8px 14px; } .tag { margin: 8px 0 12px; } #subtitle { max-width: 80vw; bottom: 22%; } }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }

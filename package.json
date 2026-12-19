@@ -1,0 +1,13 @@
+{
+  "name": "rickshaw-diaries-islamabad",
+  "version": "3.0.0",
+  "private": true,
+  "description": "Rickshaw Diaries: a Pakistani 3D driving game. No dependencies; open index.html.",
+  "author": "Sarmad Gardezi",
+  "scripts": {
+    "dev": "node scripts/serve.mjs",
+    "pack": "node scripts/pack-assets.mjs",
+    "manifest": "node scripts/make-manifest.mjs",
+    "build": "node scripts/pack-assets.mjs && node scripts/make-manifest.mjs"
+  }
+}

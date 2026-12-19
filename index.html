@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Rickshaw Diaries — Islamabad Edition</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🛺</text></svg>">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <canvas id="game" aria-label="3D game view"></canvas>
+
+  <section id="loading">
+    <p class="urdu-title" lang="ur" dir="rtl">رکشہ ڈائریز</p>
+    <h1>Rickshaw Diaries</h1>
+    <div class="bar"><i id="loadBar"></i></div>
+    <p><b id="loadPct">0%</b> <span id="loadMsg">Starting the engine</span></p>
+  </section>
+
+  <section id="menu" hidden>
+    <div class="menu-inner">
+      <p class="urdu-title" lang="ur" dir="rtl">رکشہ ڈائریز</p>
+      <h1>Rickshaw Diaries</h1>
+      <p class="tag">Islamabad and Rawalpindi. Apni Sadkein. Apni Rickshaw. Apni Game.</p>
+      <nav>
+        <button id="bTour" class="primary">Start Driving <small>3.8 km city tour</small></button>
+        <button id="bCareer">Career Mode <small>Carry passengers, earn rupees</small></button>
+        <button id="bPindi">Rawalpindi Bazaar <small>Traffic jams, tongas, roof riders</small></button>
+        <button id="bFree">Free Drive</button>
+        <button data-panel="settings">Settings</button>
+        <button data-panel="controls">Controls</button>
+        <button data-panel="credits">Credits</button>
+      </nav>
+    </div>
+  </section>
+
+  <section id="pause" hidden>
+    <div class="card">
+      <h2>Paused</h2>
+      <nav>
+        <button id="bResume" class="primary">Resume</button>
+        <button id="bRestart">Restart</button>
+        <button data-panel="settings">Settings</button>
+        <button data-panel="controls">Controls</button>
+        <button id="bQuit">Main menu</button>
+      </nav>
+    </div>
+  </section>
+
+  <section id="panel" hidden>
+    <div class="card wide">
+      <div id="p-settings" hidden>
+        <h2>Settings</h2>
+        <label>Graphics <select id="sQuality"><option value="low">Low</option><option value="medium">Medium</option><option value="high">High</option><option value="ultra">Ultra</option></select></label>
+        <label>Master volume <input type="range" min="0" max="1" step=".05" data-vol="master"></label>
+        <label>Engine <input type="range" min="0" max="1" step=".05" data-vol="engine"></label>
+        <label>Traffic <input type="range" min="0" max="1" step=".05" data-vol="traffic"></label>
+        <label>Ambience <input type="range" min="0" max="1" step=".05" data-vol="ambience"></label>
+        <label>Dialogue <input type="range" min="0" max="1" step=".05" data-vol="dialogue"></label>
+        <label>Field of view <input type="range" min="45" max="85" step="1" id="sFov"></label>
+        <label>Camera sensitivity <input type="range" min=".3" max="2.5" step=".1" id="sSens"></label>
+        <label>Subtitles <input type="checkbox" id="sSubs"></label>
+        <label>Fullscreen <button id="sFull" class="small">Toggle</button></label>
+      </div>
+      <div id="p-controls" hidden>
+        <h2>Controls</h2>
+        <dl>
+          <dt>W / ↑</dt><dd>Accelerate</dd><dt>S / ↓</dt><dd>Brake, then reverse</dd><dt>A D / ← →</dt><dd>Steer</dd><dt>Space</dt><dd>Handbrake</dd>
+          <dt>H</dt><dd>Horn</dd><dt>L</dt><dd>Headlights</dd><dt>C</dt><dd>Change camera</dd><dt>Mouse drag</dt><dd>Look around (free-look camera)</dd>
+          <dt>E</dt><dd>Pick up passenger</dd><dt>R</dt><dd>Reset to road</dd><dt>M</dt><dd>Mute</dd><dt>F</dt><dd>Fullscreen</dd><dt>Esc / P</dt><dd>Pause</dd><dt>Gamepad</dt><dd>Stick, triggers, A horn, X passenger, Y camera</dd>
+        </dl>
+      </div>
+      <div id="p-credits" hidden>
+        <h2>Credits</h2>
+        <p>Developed by Sarmad Gardezi.</p>
+        <p>Vehicles, people, city and truck art modelled in code for this game. Textures and sky by Poly Haven (CC0). Engine, horn and Islamabad street recordings from Freesound (CC0). Urdu lines synthesised with the Piper ur_PK “fasih” voice (MIT). Noto Nastaliq Urdu by Google (OFL). Three.js (MIT).</p>
+        <p>Shop names are parody signage and imply no endorsement. Full list in ASSET-LICENSES.md.</p>
+      </div>
+      <button id="bBack" class="primary">Back</button>
+    </div>
+  </section>
+
+  <section id="finish" hidden><div class="card"><h2 id="finTitle"></h2><p id="finText"></p><nav><button id="bAgain" class="primary">Drive again</button><button id="bFinFree">Keep driving</button><button id="bFinMenu">Main menu</button></nav></div></section>
+
+  <div id="hud" hidden>
+    <div id="where"><b id="locUr" lang="ur" dir="rtl"></b><span id="loc"></span></div>
+    <div id="mission"><p id="misText"></p><p id="misNav"><i id="navArrow">➤</i><span id="navDist"></span></p></div>
+    <div id="money"><b id="rupees">Rs 0</b><span id="pax">No passenger</span></div>
+    <div id="speedo"><b id="speed">0</b><span>km/h</span><em id="gear">N</em><small id="dist">0.00 km</small></div>
+    <canvas id="map" width="360" height="360" aria-label="Mini-map"></canvas>
+    <div id="toast"></div>
+    <div id="prompt" hidden></div>
+    <div id="flags"></div>
+  </div>
+  <div id="subtitle" aria-live="polite"></div>
+  <div id="error" hidden></div>
+
+  <script>window.onerror=function(m,f,l){var e=document.getElementById('error');e.hidden=false;e.textContent='Something broke: '+m+' ('+String(f).split('/').pop()+':'+l+'). Reload the page to try again.';};</script>
+  <script src="lib/three.bundle.js"></script>
+  <script src="lib/assets.pack.js"></script>
+  <script src="src/util.js"></script>
+  <script src="src/config/vehicles.config.js"></script>
+  <script src="src/config/traffic.config.js"></script>
+  <script src="src/config/physics.config.js"></script>
+  <script src="src/vehicles/TruckArt.js"></script>
+  <script src="src/textures.js"></script>
+  <script src="src/roads.js"></script>
+  <script src="src/city.js"></script>
+  <script src="src/people.js"></script>
+  <script src="src/vehicles.js"></script>
+  <script src="src/desi.js"></script>
+  <script src="src/vehicles/CarBuilder.js"></script>
+  <script src="src/vehicles/Heavy.js"></script>
+  <script src="src/vehicles/Bikes.js"></script>
+  <script src="src/vehicles/VehicleRegistry.js"></script>
+  <script src="src/pindi.js"></script>
+  <script src="src/audio.js"></script>
+  <script src="src/traffic.js"></script>
+  <script src="src/traffic/TrafficManager.js"></script>
+  <script src="src/accidents.js"></script>
+  <script src="src/missions.js"></script>
+  <script src="src/ui.js"></script>
+  <script src="src/main.js"></script>
+</body>
+</html>
