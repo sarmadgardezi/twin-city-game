@@ -51,6 +51,27 @@
     <div class="card wide">
       <div id="p-settings" hidden>
         <h2>Settings</h2>
+        <label>Vehicle <select id="sVehicle">
+          <option value="player">Auto Rickshaw (Default)</option>
+          <option value="cg125">Honda CG 125</option>
+          <option value="cg125_se">Honda CG 125 SE</option>
+          <option value="cd70">Honda CD 70</option>
+          <option value="ybr125g">Yamaha YBR 125G</option>
+          <option value="gs150">Suzuki GS 150</option>
+          <option value="gd110">Suzuki GD 110S</option>
+          <option value="aqua">Toyota Aqua</option>
+          <option value="prius">Toyota Prius</option>
+          <option value="mehran">Suzuki Mehran</option>
+          <option value="civic">Honda Civic X</option>
+          <option value="altis">Toyota Corolla Altis</option>
+          <option value="landcruiser">Toyota Land Cruiser V8</option>
+          <option value="fortuner">Toyota Fortuner</option>
+          <option value="potohar">Suzuki Potohar</option>
+          <option value="merc_e">Mercedes-Benz E-Class</option>
+          <option value="bmw_5">BMW 5 Series</option>
+          <option value="audi_etron">Audi e-tron</option>
+          <option value="tractor">Massey MF-240 Tractor</option>
+        </select></label>
         <label>Graphics <select id="sQuality"><option value="low">Low</option><option value="medium">Medium</option><option value="high">High</option><option value="ultra">Ultra</option></select></label>
         <label>Master volume <input type="range" min="0" max="1" step=".05" data-vol="master"></label>
         <label>Engine <input type="range" min="0" max="1" step=".05" data-vol="engine"></label>
@@ -67,7 +88,7 @@
         <dl>
           <dt>W / ↑</dt><dd>Accelerate</dd><dt>S / ↓</dt><dd>Brake, then reverse</dd><dt>A D / ← →</dt><dd>Steer</dd><dt>Space</dt><dd>Handbrake</dd>
           <dt>H</dt><dd>Horn</dd><dt>L</dt><dd>Headlights</dd><dt>C</dt><dd>Change camera</dd><dt>Mouse drag</dt><dd>Look around (free-look camera)</dd>
-          <dt>E</dt><dd>Pick up passenger</dd><dt>R</dt><dd>Reset to road</dd><dt>M</dt><dd>Mute</dd><dt>F</dt><dd>Fullscreen</dd><dt>Esc / P</dt><dd>Pause</dd><dt>Gamepad</dt><dd>Stick, triggers, A horn, X passenger, Y camera</dd>
+          <dt>E</dt><dd>Pick up passenger</dd><dt>R</dt><dd>Reset to road</dd><dt>M</dt><dd>Mute</dd><dt>F</dt><dd>Fullscreen</dd><dt>Esc / P</dt><dd>Pause</dd><dt>Gamepad</dt><dd>Stick, triggers, A horn, X passenger, Y camera</dd><dt>Touch</dt><dd>On-screen steer, gas, brake, horn &amp; action buttons on phones/tablets</dd>
         </dl>
       </div>
       <div id="p-credits" hidden>
@@ -91,6 +112,28 @@
     <div id="toast"></div>
     <div id="prompt" hidden></div>
     <div id="flags"></div>
+    <div id="touch" aria-label="Touch controls">
+      <div class="t-actions">
+        <button id="tVeh" type="button" aria-label="Change vehicle">VEH</button>
+        <button id="tCam" type="button" aria-label="Change camera">CAM</button>
+        <button id="tAct" type="button" aria-label="Pick up passenger">E</button>
+        <button id="tHorn" type="button" aria-label="Horn">HORN</button>
+        <button id="tPause" type="button" aria-label="Pause">II</button>
+      </div>
+      <div class="t-left">
+        <div id="tSteer" role="application" aria-label="Drag up to drive, down to reverse, left or right to steer">
+          <span class="t-dir t-up">▲</span>
+          <span class="t-dir t-dn">▼</span>
+          <span class="t-dir t-lt">◀</span>
+          <span class="t-dir t-rt">▶</span>
+          <i id="tKnob">GO</i>
+        </div>
+      </div>
+      <div class="t-right">
+        <button id="tHand" type="button" class="t-small" aria-label="Handbrake">HB</button>
+        <button id="tBrake" type="button" aria-label="Brake or reverse">BRK</button>
+      </div>
+    </div>
   </div>
   <div id="subtitle" aria-live="polite"></div>
   <div id="error" hidden></div>

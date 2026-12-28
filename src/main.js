@@ -5,9 +5,9 @@
   const Q = { low: { pr: .8, shadow: 1024, range: 45, post: false, traffic: RD.TRAFFIC.density.low, peds: 12, far: 330 }, medium: { pr: 1, shadow: 1536, range: 60, post: true, msaa: 2, traffic: RD.TRAFFIC.density.medium, peds: 22, far: 480 }, high: { pr: 1.5, shadow: 2048, range: 75, post: true, msaa: 4, traffic: RD.TRAFFIC.density.high, peds: 34, far: 650 }, ultra: { pr: 2, shadow: 4096, range: 90, post: true, msaa: 4, traffic: RD.TRAFFIC.density.ultra, peds: 44, far: 900 } };
   const CAMS = ['Chase', 'Driver', 'Cinematic', 'Free-look'];
   const keys = {}, mouse = { yaw: 0, pitch: .25, down: false };
-  const game = RD.game = { state: 'loading', mode: 'tour', quality: 'high', fov: 60, sens: 1, cam: 0, fps: 60, time: 0, Q };
-  try { const s = JSON.parse(localStorage.getItem('rickshaw') || '{}'); if (Q[s.quality]) game.quality = s.quality; else if ((navigator.hardwareConcurrency || 4) < 8) game.quality = 'medium'; if (s.fov) game.fov = s.fov; if (s.sens) game.sens = s.sens; if (s.vol) Object.assign(RD.audio.vol, s.vol); if (s.subs === false) RD.audio.subtitles = false; } catch (e) {}
-  game.save = () => { try { localStorage.setItem('rickshaw', JSON.stringify({ quality: game.quality, fov: game.fov, sens: game.sens, vol: RD.audio.vol, subs: RD.audio.subtitles })); } catch (e) {} };
+  const game = RD.game = { state: 'loading', mode: 'tour', quality: 'high', fov: 60, sens: 1, cam: 0, fps: 60, time: 0, vehicle: 'player', Q };
+  try { const s = JSON.parse(localStorage.getItem('rickshaw') || '{}'); if (Q[s.quality]) game.quality = s.quality; else if ((navigator.hardwareConcurrency || 4) < 8) game.quality = 'medium'; if (s.fov) game.fov = s.fov; if (s.sens) game.sens = s.sens; if (s.vol) Object.assign(RD.audio.vol, s.vol); if (s.subs === false) RD.audio.subtitles = false; if (s.vehicle) game.vehicle = s.vehicle; } catch (e) {}
+  game.save = () => { try { localStorage.setItem('rickshaw', JSON.stringify({ quality: game.quality, fov: game.fov, sens: game.sens, vol: RD.audio.vol, subs: RD.audio.subtitles, vehicle: game.vehicle })); } catch (e) {} };
 
   let renderer, scene, camera, composer, bloom, sun, traffic, peds, missions, rick, smoke, sunDir = new T.Vector3(.5, .7, .4).normalize(), scale = 1;
   const p = game.player = { x: -7, z: 300, h: Math.PI, v: 0, steer: 0, throttle: 0, rpm: 0, dist: 0, yv: 0, y: 0, roll: 0, pitch: 0, shake: 0, lights: false, hitT: 0, yaw: 0, acc: 0, slip: 0, rollV: 0, pitchV: 0, sqT: 0 };
@@ -31,13 +31,28 @@
     RD.ui.progress(.26, 'Paving Islamabad roads'); await pause(); RD.buildRoads(scene);
     k = 0; await RD.buildCity(scene, async m => { RD.ui.progress(.3 + Math.min(.28, ++k * .025), m); await pause(); });
     RD.ui.progress(.6, 'Parking cars at the markaz'); await pause(); RD.dressCity(scene); RD.ui.makeMap();
-    RD.ui.progress(.66, 'Painting your rickshaw'); await pause(); rick = game.rick = RD.makeVehicle('player', 0xffffff); rick.group.add(RD.blob(2, 3.6)); scene.add(rick.group); const hl2 = new T.SpotLight(0xfff0cc, 0, 45, .5, .6, 1.2); hl2.position.set(0, .9, 1.2); hl2.target.position.set(0, 0, 14); rick.body.add(hl2, hl2.target); rick.lamp = hl2;
+    RD.ui.progress(.66, 'Painting your rickshaw'); await pause(); buildPlayerVehicle(game.vehicle);
+    const vSel = $('sVehicle'); if (vSel) { vSel.value = game.vehicle; vSel.addEventListener('change', e => game.setVehicle(e.target.value)); }
     makeSmoke(); game.smoke = smoke; RD.ui.progress(.72, 'Starting traffic'); await pause(); traffic = game.traffic = new RD.Traffic(scene); peds = game.peds = new RD.Peds(scene); missions = game.missions = new RD.Missions(scene); RD.accidents = game.accidents = new RD.Accidents(scene, traffic, peds); RD.onNearMiss = () => missions.nearMiss++;
     RD.ui.progress(.8, 'Tuning the engine'); await RD.audio.load((f, q) => RD.ui.progress(.8 + q * .17, 'Loading ' + f)); setQuality(game.quality); RD.ui.progress(.98, 'Chai break'); await pause();
     RD.ui.bind(game); menu(); updateCull(true); renderer.compile(scene, camera); requestAnimationFrame(frame); RD.ui.progress(1, 'Chalo!'); setTimeout(() => { $('loading').classList.add('done'); setTimeout(() => $('loading').hidden = true, 700); }, 400); if (RD.warnings.length) console.warn(RD.warnings);
   }
 
-  // ---- quality / sizing ----
+  function buildPlayerVehicle(id) {
+    if (rick && rick.group) scene.remove(rick.group);
+    const key = id && id !== 'player' && RD.VEHICLES[id] ? id : 'player';
+    game.vehicle = key;
+    const def = RD.VEHICLES[key];
+    const col = key === 'player' ? 0xffffff : (def && def.colors && def.colors[0]) || 0xffffff;
+    rick = game.rick = RD.makeVehicle(key, col);
+    const isBike = def && def.category === 'bike';
+    rick.group.add(RD.blob(isBike ? .85 : 2, isBike ? 2 : 3.6));
+    scene.add(rick.group);
+    const hl2 = new T.SpotLight(0xfff0cc, 0, 45, .5, .6, 1.2);
+    hl2.position.set(0, .9, 1.2); hl2.target.position.set(0, 0, 14);
+    rick.body.add(hl2, hl2.target); rick.lamp = hl2;
+  }
+  game.setVehicle = id => { buildPlayerVehicle(id); game.save(); poseRick(0, game.time); RD.ui.toast((RD.VEHICLES[game.vehicle] ? RD.VEHICLES[game.vehicle].name : 'Auto Rickshaw') + ' selected'); };
   function setQuality(q) {
     game.quality = q; const o = Q[q]; scale = 1; renderer.shadowMap.needsUpdate = true; sun.shadow.mapSize.set(o.shadow, o.shadow); if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; } const s = sun.shadow.camera; s.left = s.bottom = -o.range; s.right = s.top = o.range; s.near = 1; s.far = 400; s.updateProjectionMatrix();
     if (composer) { composer.dispose(); composer = null; } if (o.post) { const rt = new T.WebGLRenderTarget(innerWidth, innerHeight, { type: T.HalfFloatType, samples: o.msaa }); composer = new T.EffectComposer(renderer, rt); composer.addPass(new T.RenderPass(scene, camera)); bloom = new T.UnrealBloomPass(new T.Vector2(innerWidth / 2, innerHeight / 2), .13, .5, .96); composer.addPass(bloom); composer.addPass(new T.OutputPass()); }
@@ -68,10 +83,39 @@
   addEventListener('keyup', e => keys[e.key.toLowerCase()] = false); addEventListener('blur', () => { for (const k in keys) keys[k] = false; }); document.addEventListener('visibilitychange', () => { if (document.hidden) game.pause(); }); addEventListener('resize', () => renderer && camera && resize());
   const cv = $('game'); cv.addEventListener('pointerdown', e => { mouse.down = true; cv.setPointerCapture(e.pointerId); }); cv.addEventListener('pointerup', () => mouse.down = false); cv.addEventListener('pointermove', e => { if (!mouse.down) return; mouse.yaw -= e.movementX * .005 * game.sens; mouse.pitch = RD.clamp(mouse.pitch + e.movementY * .004 * game.sens, -.05, 1.2); });
   const padPrev = {}; function pad() { const g = navigator.getGamepads && [...navigator.getGamepads()].find(Boolean); if (!g) return null; const b = i => g.buttons[i] && g.buttons[i].pressed, edge = i => { const v = b(i), r = v && !padPrev[i]; padPrev[i] = v; return r; }; if (game.state === 'play') { if (edge(0)) horn(); if (edge(2)) missions.interact(p); if (edge(3)) nextCam(); if (edge(9)) game.pause(); } const ax = g.axes[0] || 0; return { steer: Math.abs(ax) > .12 ? -ax : 0, gas: g.buttons[7] ? g.buttons[7].value : 0, brake: g.buttons[6] ? g.buttons[6].value : 0, hand: b(1) }; }
+  // ---- mobile / touch controls ----
+  let touchSteer = 0;
+  if ('ontouchstart' in window || navigator.maxTouchPoints > 0) document.body.classList.add('has-touch');
+  const steerEl = $('tSteer'), knobEl = $('tKnob');
+  if (steerEl && knobEl) {
+    let steerId = null;
+    const setSteer = e => {
+      const r = steerEl.getBoundingClientRect(), max = Math.max(1, (Math.min(r.width, r.height) - knobEl.offsetWidth) / 2);
+      let dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height / 2);
+      const dist = Math.hypot(dx, dy);
+      if (dist > max) { dx = dx / dist * max; dy = dy / dist * max; }
+      const nx = dx / max, ny = dy / max;
+      touchSteer = -nx; // left is positive in sIn
+      keys.w = ny < -0.18 || Math.abs(nx) > 0.25 && ny <= 0.18;
+      keys.s = ny > 0.18;
+      steerEl.style.setProperty('--sx', dx + 'px');
+      steerEl.style.setProperty('--sy', dy + 'px');
+    };
+    const clearSteer = () => { steerId = null; touchSteer = 0; keys.w = false; keys.s = false; steerEl.classList.remove('on'); steerEl.style.setProperty('--sx', '0px'); steerEl.style.setProperty('--sy', '0px'); };
+    steerEl.addEventListener('pointerdown', e => { e.preventDefault(); if (game.state !== 'play') return; steerId = e.pointerId; steerEl.classList.add('on'); if (steerEl.setPointerCapture) steerEl.setPointerCapture(e.pointerId); setSteer(e); });
+    steerEl.addEventListener('pointermove', e => { if (e.pointerId !== steerId) return; e.preventDefault(); setSteer(e); });
+    steerEl.addEventListener('pointerup', e => { if (e.pointerId === steerId) clearSteer(); });
+    steerEl.addEventListener('pointercancel', e => { if (e.pointerId === steerId) clearSteer(); });
+    addEventListener('blur', clearSteer);
+  }
+  const bindHold = (id, key) => { const el = $(id); if (!el) return; const on = e => { e.preventDefault(); if (game.state !== 'play') return; keys[key] = true; el.classList.add('on'); if (el.setPointerCapture) el.setPointerCapture(e.pointerId); }, off = e => { e.preventDefault(); keys[key] = false; el.classList.remove('on'); }; el.addEventListener('pointerdown', on); el.addEventListener('pointerup', off); el.addEventListener('pointercancel', off); el.addEventListener('pointerleave', off); };
+  bindHold('tBrake', 's'); bindHold('tHand', ' ');
+  const bindTap = (id, fn) => { const el = $(id); if (!el) return; el.addEventListener('pointerdown', e => { e.preventDefault(); if (game.state === 'play') fn(); }); };
+  bindTap('tVeh', () => { game.pause(); const b = document.querySelector('#pause [data-panel="settings"]'); if (b) b.click(); }); bindTap('tHorn', horn); bindTap('tCam', nextCam); bindTap('tAct', () => missions.interact(p)); bindTap('tPause', () => game.pause());
 
   // ---- player physics: single-track model tuned for a light three-wheeler ----
   function drive(dt) {
-    const g = pad() || { steer: 0, gas: 0, brake: 0 }; const gas = Math.max(keys.w || keys.arrowup ? 1 : 0, g.gas), brk = Math.max(keys.s || keys.arrowdown ? 1 : 0, g.brake), hand = keys[' '] || g.hand; const sIn = RD.clamp((keys.a || keys.arrowleft ? 1 : 0) - (keys.d || keys.arrowright ? 1 : 0) + g.steer, -1, 1);
+    const g = pad() || { steer: 0, gas: 0, brake: 0 }; const gas = Math.max(keys.w || keys.arrowup ? 1 : 0, g.gas), brk = Math.max(keys.s || keys.arrowdown ? 1 : 0, g.brake), hand = keys[' '] || g.hand; const sIn = RD.clamp((keys.a || keys.arrowleft ? 1 : 0) - (keys.d || keys.arrowright ? 1 : 0) + g.steer + touchSteer, -1, 1);
     const road = RD.onAsphalt(p.x, p.z), PH = RD.PHYSICS.rickshaw, grip = road ? 1 : .62, VM = PH.maxSpeed, sp = Math.abs(p.v);
     const V = PH.maxSpeed; let want = 0; p.braking = false;
     if (gas > 0) { if (p.v < -.2) { want += 7 * grip; p.braking = true; } else want += gas * (p.v < 5 ? PH.accel : PH.accel * Math.max(0, 1 - Math.pow((p.v - 5) / (V - 5), 1.35))) * (road ? 1 : .7); }
@@ -104,7 +148,7 @@
     Object.assign(p, sim.cur); simT += dt; while (simT >= H) { sim.prev = snapPose(); drive(H); sim.cur = snapPose(); simT -= H; }
     const k = simT / H; for (const n of POSE) p[n] = RD.lerp(sim.prev[n], sim.cur[n], k); sim.shown = snapPose();
   }
-  function poseRick(dt, t) { rick.group.position.set(p.x, p.y, p.z); rick.group.rotation.set(0, p.h, 0); const vib = .0022 + .002 * p.throttle; rick.body.position.y = Math.sin(t * 92) * vib + Math.sin(t * 9 + p.dist) * Math.min(.006, Math.abs(p.v) * .0005); rick.body.rotation.set(p.pitch + Math.sin(t * 71) * vib * .3, 0, p.roll); rick.spin(p.v, dt, p.steer); RD.mats.brake.emissiveIntensity = p.braking ? 3.2 : .3; { const on = game.time * 1.6 % 1 < .5, w = p.steer * 57.3 / RD.PHYSICS.rickshaw.steerLow; rick.lights(false, on && w > .45, on && w < -.45); } rick.lamp.intensity = p.lights ? 120 : 0; RD.mats.head.emissiveIntensity = p.lights ? 1.6 : .25; }
+  function poseRick(dt, t) { rick.group.position.set(p.x, p.y, p.z); rick.group.rotation.set(0, p.h, 0); const vib = .0022 + .002 * p.throttle; rick.body.position.y = Math.sin(t * 92) * vib + Math.sin(t * 9 + p.dist) * Math.min(.006, Math.abs(p.v) * .0005); rick.body.rotation.set(p.pitch + Math.sin(t * 71) * vib * .3, 0, p.roll); rick.spin(p.v, dt, p.steer); if (RD.mats.brake) RD.mats.brake.emissiveIntensity = p.braking ? 3.2 : .3; { const on = game.time * 1.6 % 1 < .5, w = p.steer * 57.3 / RD.PHYSICS.rickshaw.steerLow; if (rick.lights) rick.lights(false, on && w > .45, on && w < -.45); } if (rick.lamp) rick.lamp.intensity = p.lights ? 120 : 0; if (RD.mats.head) RD.mats.head.emissiveIntensity = p.lights ? 1.6 : .25; }
 
   // ---- cameras ----
   // Chase view in a jam: rise above whatever is queued behind, and hide it only if the camera would be inside it.
